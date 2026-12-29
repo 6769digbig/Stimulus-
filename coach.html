@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Stimulus coach view</title>
+<style>:root{color-scheme:dark}body{margin:0 auto;max-width:520px;padding:16px;background:#000;color:#eee;font:16px system-ui}button,input{font:inherit;padding:10px;margin:4px 0;border-radius:10px;border:1px solid #333;background:#1a1a1a;color:#eee}a{color:#9cf;word-break:break-all}img{width:100%;border-radius:12px}section{border-top:1px solid #333;margin-top:16px}pre{white-space:pre-wrap;font:inherit}</style></head><body>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<h2>Training log</h2><div id="list">Loading…</div>
+<script>
+const db = supabase.createClient("https://yuiwkjcpqjaibexbtikc.supabase.co", "sb_publishable_ua_jTaHjjpXAZiurGCdwig_V73gNil9");
+const $ = (id) => document.getElementById(id);
+const el = (tag, textContent) => Object.assign(document.createElement(tag), { textContent });
+async function load() {
+  const { data, error } = await db.rpc("coach_view", { p_token: location.hash.slice(1) });
+  if (error || !data?.length) return void ($("list").textContent = "No workouts, or this link is turned off.");
+  $("list").replaceChildren(...data.map((w) => {
+    const box = document.createElement("section");
+    box.append(el("h3", `${new Date(w.startedAt).toLocaleDateString()} · ${w.type}`));
+    for (const e of w.exercises || []) {
+      const sets = e.sets.filter((s) => s.completed).map((s) => s.unilateral
+        ? `L ${s.leftWeightKg}×${s.leftReps} / R ${s.rightWeightKg}×${s.rightReps}`
+        : `${s.weightKg}×${s.reps}${s.rir != null && s.rir !== "" ? ` @${s.rir}` : ""}`);
+      if (sets.length) box.append(el("pre", `${e.name}: ${sets.join(", ")} (kg)${e.notes ? `\n${e.notes}` : ""}`));
+    }
+    if (w.notes) box.append(el("pre", w.notes));
+    return box;
+  }));
+}
+load();
+</script></body></html>

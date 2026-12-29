@@ -1,0 +1,56 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Stimulus extras</title>
+<style>:root{color-scheme:dark}body{margin:0 auto;max-width:520px;padding:16px;background:#000;color:#eee;font:16px system-ui}button,input{font:inherit;padding:10px;margin:4px 0;border-radius:10px;border:1px solid #333;background:#1a1a1a;color:#eee}a{color:#9cf;word-break:break-all}img{width:100%;border-radius:12px}section{border-top:1px solid #333;margin-top:16px}pre{white-space:pre-wrap;font:inherit}</style></head><body>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<a href="./">‹ Back to app</a><p id="msg"></p>
+<section><h3>Training reminder</h3><div id="days"></div><input type="time" id="time" value="18:00"> <button id="remind">Add to Google Calendar</button></section>
+<section><h3>Coach link</h3><p>Anyone with this link can read your last 30 workouts, including notes.</p><button id="share">Create and share</button> <button id="revoke">Turn off</button><p id="link"></p></section>
+<section><h3>Change password</h3><input type="password" id="pw" autocomplete="new-password" placeholder="New password"> <button id="savepw">Save</button><p id="pwmsg"></p></section>
+<script>
+const db = supabase.createClient("https://yuiwkjcpqjaibexbtikc.supabase.co", "sb_publishable_ua_jTaHjjpXAZiurGCdwig_V73gNil9");
+const $ = (id) => document.getElementById(id);
+let uid;
+const say = (t) => { $("msg").textContent = t; };
+const el = (tag, props) => Object.assign(document.createElement(tag), props);
+
+const CODES = ["SU", "MO", "TU", "WE", "TH", "FR", "SA"];
+CODES.forEach((code) => {
+  const label = el("label", {});
+  label.append(el("input", { type: "checkbox", value: code }), code + " ");
+  $("days").append(label);
+});
+$("remind").onclick = () => {
+  const days = [...document.querySelectorAll("#days input:checked")].map((i) => i.value);
+  if (!days.length || !$("time").value) return say("Pick a time and at least one day.");
+  const [h, m] = $("time").value.split(":").map(Number);
+  const d = new Date();
+  while (!days.includes(CODES[d.getDay()])) d.setDate(d.getDate() + 1);
+  d.setHours(h, m, 0, 0);
+  const stamp = (x) => `${x.getFullYear()}${String(x.getMonth() + 1).padStart(2, "0")}${String(x.getDate()).padStart(2, "0")}T${String(x.getHours()).padStart(2, "0")}${String(x.getMinutes()).padStart(2, "0")}00`;
+  const q = new URLSearchParams({ action: "TEMPLATE", text: "Train", dates: `${stamp(d)}/${stamp(new Date(d.getTime() + 3600000))}`, ctz: Intl.DateTimeFormat().resolvedOptions().timeZone, recur: `RRULE:FREQ=WEEKLY;BYDAY=${days}` });
+  location.href = `https://calendar.google.com/calendar/render?${q}`;
+};
+
+$("share").onclick = async () => {
+  let { data, error } = await db.from("coach_links").select("token").maybeSingle();
+  if (!error && !data) ({ data, error } = await db.from("coach_links").insert({ user_id: uid }).select("token").single());
+  if (error) return say(error.message);
+  const url = new URL(`coach.html#${data.token}`, location.href).href;
+  $("link").replaceChildren(el("a", { href: url, textContent: url }));
+  navigator.share?.({ url }).catch(() => {});
+};
+$("revoke").onclick = async () => {
+  const { error } = await db.from("coach_links").delete().eq("user_id", uid);
+  $("link").textContent = error ? error.message : "Link turned off.";
+};
+
+$("savepw").onclick = async () => {
+  const { error } = await db.auth.updateUser({ password: $("pw").value });
+  $("pwmsg").textContent = error ? error.message : "Password changed.";
+  if (!error) $("pw").value = "";
+};
+
+db.auth.getSession().then(({ data: { session } }) => {
+  if (!session) return say("Sign in to the app first, then come back.");
+  uid = session.user.id;
+});
+</script></body></html>
