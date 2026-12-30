@@ -1156,7 +1156,18 @@ input, select, textarea{ font-size:16px; }
 .bt-main{ display:flex; flex-direction:column; min-width:0; }
 .bt-name{ font-size:var(--fs-xl); overflow-wrap:anywhere; }
 .bt-sub{ font-size:var(--fs-sm); color:var(--c-off-faint); overflow-wrap:anywhere; }
-@media (prefers-reduced-motion: reduce){ </style>
+@media (prefers-reduced-motion: reduce){ 
+/* Easier logging mid-workout */
+.set-inputs input{ min-height:48px; font-size:18px; }
+.set-index{ width:34px; height:34px; }
+.set-row.completed .set-index{ background:var(--c-off); border-color:var(--c-off); color:var(--c-black); }
+.set-row.completed .set-inputs input{ background:transparent; color:var(--c-off-dim); }
+.chip-btn{ min-height:40px; }
+.chip-btn:active{ transform:scale(0.96); }
+:focus-visible{ outline:2px solid var(--c-off); outline-offset:2px; }
+#set-progress{ position:fixed; top:calc(env(safe-area-inset-top, 0px) + 6px); left:50%; transform:translateX(-50%); z-index:40; pointer-events:none; padding:6px 14px; border-radius:20px; border:1px solid var(--c-hairline-strong); font-size:13px; white-space:nowrap; color:var(--c-off); background:linear-gradient(90deg, #3a3a3a calc(var(--p, 0) * 100%), #141414 0); }
+#set-progress[hidden]{ display:none; }
+</style>
 </head>
 <body>
 
@@ -8942,6 +8953,24 @@ async function bootApp() {
 boot();
 restoreRestTimerFromStorage();
 
+</script>
+<div id="set-progress" hidden></div>
+<script>
+(() => {
+  const bar = document.getElementById("set-progress");
+  const update = () => {
+    const live = document.querySelector('[data-act="add-set"]');
+    const total = live ? document.querySelectorAll(".set-row").length : 0;
+    const done = live ? document.querySelectorAll(".set-row.completed").length : 0;
+    const text = `${done} of ${total} sets done`;
+    bar.hidden = !total;
+    if (bar.textContent !== text) bar.textContent = text;
+    bar.style.setProperty("--p", total ? done / total : 0);
+  };
+  new MutationObserver(update).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
+  // Tapping a number selects it, so typing replaces it.
+  document.addEventListener("focusin", (e) => { if (e.target.matches(".set-inputs input")) e.target.select(); });
+})();
 </script>
 </body>
 </html>

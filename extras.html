@@ -1,5 +1,18 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Stimulus extras</title>
-<style>:root{color-scheme:dark}body{margin:0 auto;max-width:520px;padding:16px;background:#000;color:#eee;font:16px system-ui}button,input{font:inherit;padding:10px;margin:4px 0;border-radius:10px;border:1px solid #333;background:#1a1a1a;color:#eee}a{color:#9cf;word-break:break-all}img{width:100%;border-radius:12px}section{border-top:1px solid #333;margin-top:16px}pre{white-space:pre-wrap;font:inherit}</style></head><body>
+<style>
+:root{color-scheme:dark}
+body{margin:0 auto;max-width:520px;padding:20px 16px 48px;background:#000;color:#f2f2f2;font:16px/1.5 system-ui}
+section{background:#0d0d0d;border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:16px;margin-top:14px}
+h3{margin:0 0 12px}p{color:#b4b4b4}a{color:#d2d2d2;word-break:break-all}pre{white-space:pre-wrap;font:inherit;margin:8px 0}
+button,input{box-sizing:border-box;font:inherit;min-height:48px;padding:10px 14px;margin:4px 0;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:#141414;color:#f2f2f2}
+button{font-weight:600}button:active{transform:scale(.98)}
+#savepw,#share,#remind{background:#f2f2f2;color:#000}
+#pw,#time{width:100%}
+#days{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+#days label{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border:1px solid rgba(255,255,255,.2);border-radius:22px}
+#days label:has(:checked){background:#2c2c2c;border-color:#f2f2f2}
+#days input{min-height:0;margin:0;accent-color:#f2f2f2}
+</style></head><body>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <a href="./">‹ Back to app</a><p id="msg"></p>
 <section><h3>Training reminder</h3><div id="days"></div><input type="time" id="time" value="18:00"> <button id="remind">Add to Google Calendar</button></section>
